@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>性格城市匹配测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 24px;
+      padding: 40px 30px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    .start-page {
+      text-align: center;
+    }
+
+    .start-page h1 {
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .start-page .subtitle {
+      font-size: 15px;
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      padding: 16px 50px;
+      font-size: 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .quiz-page {
+      display: none;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .progress-text {
+      font-size: 14px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    .progress-percent {
+      font-size: 14px;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e8e8e8;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .question {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 30px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .option {
+      padding: 18px 20px;
+      background: #f8f9fa;
+      border: 2px solid #e8e8e8;
+      border-radius: 16px;
+      font-size: 15px;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .option:hover {
+      border-color: #667eea;
+      background: #f0f2ff;
+    }
+
+    .option.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 14px 30px;
+      border: none;
+      border-radius: 50px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn.prev {
+      background: #f0f0f0;
+      color: #666;
+    }
+
+    .nav-btn.prev:hover {
+      background: #e0e0e0;
+    }
+
+    .nav-btn.next {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+    .nav-btn.next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .result-page {
+      display: none;
+      text-align: center;
+    }
+
+    .result-title {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 12px;
+    }
+
+    .result-city {
+      font-size: 36px;
+      color: #333;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .result-percent {
+      font-size: 18px;
+      color: #667eea;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .tags-section {
+      margin-bottom: 25px;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      padding: 6px 14px;
+      background: #f0f2ff;
+      color: #667eea;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .reason-box {
+      background: #f0f7ff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    .reason-title {
+      font-size: 15px;
+      color: #667eea;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .reason-text {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.7;
+    }
+
+    .other-results {
+      text-align: left;
+      margin-top: 25px;
+    }
+
+    .other-title {
+      font-size: 16px;
+      color: #333;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .other-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 18px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .other-city {
+      font-size: 16px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .other-percent {
+      font-size: 15px;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .restart-btn {
+      margin-top: 25px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      padding: 14px 40px;
+      font-size: 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="start-page" id="startPage">
+      <h1>🏙️ 性格城市匹配测试</h1>
+      <p class="subtitle">30 道精选题目，帮你找到最适合你的城市<br>探索你与哪座城市最有缘分</p>
+      <button class="start-btn" onclick="startQuiz()">开始测试</button>
+    </div>
+
+    <div class="quiz-page" id="quizPage">
+      <div class="progress-header">
+        <span class="progress-text" id="progressText">1/30</span>
+        <span class="progress-percent" id="progressPercent">3%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 3%"></div>
+      </div>
+      <div class="question" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="nav-buttons">
+        <button class="nav-btn prev" id="prevBtn" onclick="prevQuestion()">上一题</button>
+        <button class="nav-btn next" id="nextBtn" onclick="nextQuestion()">下一题</button>
+      </div>
+    </div>
+
+    <div class="result-page" id="resultPage">
+      <p class="result-title">与你最匹配的城市是</p>
+      <h1 class="result-city" id="topCity"></h1>
+      <p class="result-percent" id="topPercent"></p>
+      <div class="tags-section" id="tagsSection"></div>
+      <div class="reason-box">
+        <p class="reason-title">📍 匹配理由</p>
+        <p class="reason-text" id="reasonText"></p>
+      </div>
+      <div class="other-results" id="otherResults">
+        <p class="other-title">其他推荐城市</p>
+        <div id="otherList"></div>
+      </div>
+      <button class="restart-btn" onclick="restartQuiz()">重新测试</button>
+    </div>
+  </div>
+
+  <script>
+    const cities = [
+      { id: 'beijing', name: '北京', type: '奋斗', tags: ['快节奏', '机会多', '文化底蕴'], desc: '你向往更大的舞台和更多的可能性。北京作为首都，汇聚了全国最优质的资源，适合有野心、敢拼搏的你。' },
+      { id: 'shanghai', name: '上海', type: '奋斗', tags: ['国际化', '精致', '高效'], desc: '你追求高品质的生活和工作平衡。上海的精致与高效完美契合你的节奏。' },
+      { id: 'shenzhen', name: '深圳', type: '奋斗', tags: ['创新', '年轻', '活力'], desc: '你是天生的创业者和创新者。深圳的年轻活力和创新氛围，给了你无限可能。' },
+      { id: 'hangzhou', name: '杭州', type: '奋斗', tags: ['数字经济', '宜居', '人文'], desc: '你既想事业发展，也想要生活品质。杭州的数字经济和宜居环境完美结合。' },
+      { id: 'chengdu', name: '成都', type: '生活', tags: ['慢生活', '美食', '包容'], desc: '你懂得享受当下，不被快节奏绑架。成都的慢生活和美食文化，让你可以工作生活两不误。' },
+      { id: 'kunming', name: '昆明', type: '生活', tags: ['春城', '舒适', '自然'], desc: '你向往四季如春的舒适环境。昆明的气候和自然风光，给你最宜居的生活体验。' },
+      { id: 'dali', name: '大理', type: '生活', tags: ['文艺', '自由', '慢节奏'], desc: '你内心渴望自由和诗意。大理的苍山洱海和文艺氛围，是你理想中的生活场景。' },
+      { id: 'zhuhai', name: '珠海', type: '生活', tags: ['海滨', '干净', '宜居'], desc: '你喜欢干净舒适的海滨生活。珠海的环境和气候，给你高品质的居住体验。' },
+      { id: 'xiamen', name: '厦门', type: '文艺', tags: ['小清新', '海岛', '浪漫'], desc: '你有颗文艺的心，向往浪漫的生活。厦门的鼓浪屿和海岸线，完美契合你的文艺气质。' },
+      { id: 'suzhou', name: '苏州', type: '文艺', tags: ['园林', '古典', '精致'], desc: '你欣赏传统文化和精致生活。苏州的园林和古典韵味，让你感受到历史的沉淀。' },
+      { id: 'lijiang', name: '丽江', type: '文艺', tags: ['古城', '悠闲', '民族风情'], desc: '你向往古城的悠闲和民族风情。丽江的慢生活和独特文化，让你可以远离都市喧嚣。' },
+      { id: 'xian', name: '西安', type: '文艺', tags: ['历史', '厚重', '美食'], desc: '你对历史文化有深厚兴趣。西安的千年古都底蕴和美食文化，让你可以沉浸式感受历史。' },
+      { id: 'guangzhou', name: '广州', type: '开放', tags: ['包容', '美食', '务实'], desc: '你性格开放包容，喜欢多元文化。广州的国际化氛围和美食文化，让你可以尽情探索。' },
+      { id: 'qingdao', name: '青岛', type: '开放', tags: ['海滨', '啤酒', '德式风情'], desc: '你喜欢开放的海滨城市。青岛的海洋文化和独特风情，给你不一样的生活体验。' },
+      { id: 'dalian', name: '大连', type: '开放', tags: ['北方海滨', '干净', '国际化'], desc: '你向往北方的海滨开放城市。大连的环境和国际化氛围，让你可以感受不一样的北方生活。' },
+      { id: 'ningbo', name: '宁波', type: '开放', tags: ['港口', '低调', '富庶'], desc: '你喜欢低调但有实力的城市。宁波的港口经济和富庶环境，给你稳定的生活基础。' },
+      { id: 'chongqing', name: '重庆', type: '安逸', tags: ['火锅', '山城', '夜生活'], desc: '你热爱热闹和美食。重庆的火锅文化和夜生活，让你可以尽情释放活力。' },
+      { id: 'changsha', name: '长沙', type: '安逸', tags: ['娱乐', '美食', '活力'], desc: '你喜欢充满活力的城市生活。长沙的娱乐文化和美食，让你永远不会无聊。' },
+      { id: 'wuhan', name: '武汉', type: '安逸', tags: ['江湖', '美食', '高校'], desc: '你有江湖气息，喜欢直爽的生活。武汉的高校氛围和美食文化，让你可以感受到青春活力。' },
+      { id: 'nanjing', name: '南京', type: '安逸', tags: ['古都', '人文', '稳重'], desc: '你欣赏稳重的文化氛围。南京的古都底蕴和人文气息，让你可以静心生活。' },
+      { id: 'foshan', name: '佛山', type: '务实', tags: ['制造业', '低调', '富庶'], desc: '你务实低调，注重实际。佛山的制造业基础和富庶环境，给你稳定的生活。' },
+      { id: 'dongguan', name: '东莞', type: '务实', tags: ['制造', '年轻', '机会'], desc: '你看重实际机会和发展空间。东莞的制造业和年轻氛围，给你实实在在的发展机会。' },
+      { id: 'wuxi', name: '无锡', type: '务实', tags: ['江南', '富庶', '宜居'], desc: '你追求稳定富足的生活。无锡的经济实力和宜居环境，给你高品质的生活基础。' },
+      { id: 'tianjin', name: '天津', type: '务实', tags: ['直辖市', '幽默', '生活气息'], desc: '你喜欢有生活气息的城市。天津的幽默文化和生活氛围，让你可以放松生活。' }
+    ];
+
+    const questions = [
+      { q: '你理想中的工作节奏是？', options: [
+          { text: '快节奏，充满挑战和晋升机会', cities: ['beijing', 'shanghai'] },
+          { text: '张弛有度，工作生活平衡', cities: ['chengdu', 'hangzhou'] },
+          { text: '自由灵活，不被束缚', cities: ['dali', 'xiamen'] },
+          { text: '稳定踏实，按部就班', cities: ['wuxi', 'nanjing'] }
+        ]},
+      { q: '周末你更喜欢怎么度过？', options: [
+          { text: '参加行业沙龙、学习充电', cities: ['beijing', 'shenzhen'] },
+          { text: '约朋友喝茶、打麻将', cities: ['chengdu', 'chongqing'] },
+          { text: '逛博物馆、看展览', cities: ['xian', 'suzhou'] },
+          { text: '宅在家里休息', cities: ['kunming', 'zhuhai'] }
+        ]},
+      { q: '你对居住环境的最大要求是？', options: [
+          { text: '交通便利，靠近 CBD', cities: ['beijing', 'shanghai'] },
+          { text: '周边有美食、娱乐', cities: ['changsha', 'chongqing'] },
+          { text: '自然环境好，空气新鲜', cities: ['dali', 'kunming'] },
+          { text: '社区成熟，生活方便', cities: ['guangzhou', 'foshan'] }
+        ]},
+      { q: '你更看重城市的哪方面？', options: [
+          { text: '职业发展机会', cities: ['beijing', 'shenzhen'] },
+          { text: '生活成本和性价比', cities: ['dongguan', 'foshan'] },
+          { text: '文化和历史底蕴', cities: ['xian', 'nanjing'] },
+          { text: '气候和环境', cities: ['zhuhai', 'xiamen'] }
+        ]},
+      { q: '你喜欢的社交方式是？', options: [
+          { text: '参加行业聚会，拓展人脉', cities: ['beijing', 'shanghai'] },
+          { text: '三五好友小聚', cities: ['chengdu', 'hangzhou'] },
+          { text: '一个人静静', cities: ['suzhou', 'lijiang'] },
+          { text: '热闹的群体活动', cities: ['chongqing', 'changsha'] }
+        ]},
+      { q: '你对美食的态度是？', options: [
+          { text: '国际化餐厅，精致料理', cities: ['shanghai', 'guangzhou'] },
+          { text: '地道本地菜，重口味', cities: ['chongqing', 'changsha'] },
+          { text: '清淡健康，原汁原味', cities: ['xiamen', 'zhuhai'] },
+          { text: '随便就行，不挑剔', cities: ['tianjin', 'wuhan'] }
+        ]},
+      { q: '你理想的通勤时间是？', options: [
+          { text: '30 分钟内，可以接受地铁拥挤', cities: ['beijing', 'shanghai'] },
+          { text: '20 分钟左右，不要太挤', cities: ['hangzhou', 'guangzhou'] },
+          { text: '15 分钟内，最好步行', cities: ['chengdu', 'xiamen'] },
+          { text: '无所谓，可以住得远', cities: ['kunming', 'dali'] }
+        ]},
+      { q: '你更倾向于哪种气候？', options: [
+          { text: '四季分明', cities: ['beijing', 'xian'] },
+          { text: '温暖湿润', cities: ['hangzhou', 'xiamen'] },
+          { text: '炎热但有特色', cities: ['chongqing', 'wuhan'] },
+          { text: '四季如春', cities: ['kunming', 'dali'] }
+        ]},
+      { q: '你对夜生活的态度是？', options: [
+          { text: '喜欢，经常去酒吧、Livehouse', cities: ['beijing', 'shanghai'] },
+          { text: '偶尔去，主要是吃饭唱歌', cities: ['chengdu', 'changsha'] },
+          { text: '不太感兴趣，早睡早起', cities: ['suzhou', 'wuxi'] },
+          { text: '喜欢夜市、大排档', cities: ['chongqing', 'guangzhou'] }
+        ]},
+      { q: '你买房更看重什么？', options: [
+          { text: '升值空间', cities: ['beijing', 'shenzhen'] },
+          { text: '居住环境', cities: ['xiamen', 'zhuhai'] },
+          { text: '性价比', cities: ['dongguan', 'foshan'] },
+          { text: '地段和配套', cities: ['guangzhou', 'hangzhou'] }
+        ]},
+      { q: '你更喜欢哪种城市氛围？', options: [
+          { text: '国际化大都市', cities: ['beijing', 'shanghai'] },
+          { text: '悠闲慢生活', cities: ['chengdu', 'dali'] },
+          { text: '文艺小清新', cities: ['xiamen', 'suzhou'] },
+          { text: '烟火气十足', cities: ['chongqing', 'tianjin'] }
+        ]},
+      { q: '你对交通的容忍度是？', options: [
+          { text: '可以接受拥堵，机会重要', cities: ['beijing', 'guangzhou'] },
+          { text: '希望交通便捷', cities: ['shanghai', 'shenzhen'] },
+          { text: '最好不堵车', cities: ['xiamen', 'zhuhai'] },
+          { text: '无所谓，可以宅着', cities: ['chengdu', 'kunming'] }
+        ]},
+      { q: '你更看重教育资源吗？', options: [
+          { text: '非常看重，为了孩子', cities: ['beijing', 'shanghai'] },
+          { text: '比较看重', cities: ['nanjing', 'wuhan'] },
+          { text: '一般，有其他选择', cities: ['hangzhou', 'guangzhou'] },
+          { text: '不太在意', cities: ['dali', 'lijiang'] }
+        ]},
+      { q: '你喜欢的购物方式是？', options: [
+          { text: '高端商场，品牌专柜', cities: ['beijing', 'shanghai'] },
+          { text: '特色小店，设计师品牌', cities: ['hangzhou', 'xiamen'] },
+          { text: '夜市、集市', cities: ['chongqing', 'changsha'] },
+          { text: '网购为主', cities: ['shenzhen', 'guangzhou'] }
+        ]},
+      { q: '你对城市人口密度的接受度？', options: [
+          { text: '喜欢热闹，人多无所谓', cities: ['beijing', 'shanghai'] },
+          { text: '适中就好', cities: ['hangzhou', 'guangzhou'] },
+          { text: '喜欢人少安静', cities: ['dali', 'lijiang'] },
+          { text: '不要太挤就行', cities: ['zhuhai', 'xiamen'] }
+        ]},
+      { q: '你更看重医疗资源吗？', options: [
+          { text: '非常看重，要有三甲医院', cities: ['beijing', 'shanghai'] },
+          { text: '比较看重', cities: ['guangzhou', 'chengdu'] },
+          { text: '一般就行', cities: ['hangzhou', 'wuhan'] },
+          { text: '不太在意', cities: ['dali', 'zhuhai'] }
+        ]},
+      { q: '你喜欢的休闲活动是？', options: [
+          { text: '健身、运动', cities: ['beijing', 'shenzhen'] },
+          { text: '喝茶、聊天', cities: ['chengdu', 'guangzhou'] },
+          { text: '看书、写字', cities: ['suzhou', 'hangzhou'] },
+          { text: '户外、徒步', cities: ['kunming', 'dali'] }
+        ]},
+      { q: '你对创业的态度是？', options: [
+          { text: '很想尝试，有创业计划', cities: ['beijing', 'shenzhen'] },
+          { text: '有机会可以考虑', cities: ['hangzhou', 'guangzhou'] },
+          { text: '更倾向稳定工作', cities: ['shanghai', 'nanjing'] },
+          { text: '没想过，安稳就好', cities: ['chengdu', 'kunming'] }
+        ]},
+      { q: '你更看重城市的哪个方面？', options: [
+          { text: '经济活力', cities: ['shenzhen', 'guangzhou'] },
+          { text: '文化氛围', cities: ['beijing', 'xian'] },
+          { text: '自然环境', cities: ['xiamen', 'kunming'] },
+          { text: '生活成本', cities: ['dongguan', 'foshan'] }
+        ]},
+      { q: '你喜欢的邻居类型是？', options: [
+          { text: '各行各业，多元化', cities: ['beijing', 'shanghai'] },
+          { text: '相似背景，好交流', cities: ['hangzhou', 'suzhou'] },
+          { text: '本地人为主，有烟火气', cities: ['chengdu', 'chongqing'] },
+          { text: '不太在意', cities: ['zhuhai', 'xiamen'] }
+        ]},
+      { q: '你更喜欢哪种建筑风格？', options: [
+          { text: '现代化高楼大厦', cities: ['shanghai', 'shenzhen'] },
+          { text: '传统与现代结合', cities: ['beijing', 'xian'] },
+          { text: '小清新文艺风', cities: ['xiamen', 'dali'] },
+          { text: '欧式风情', cities: ['qingdao', 'dalian'] }
+        ]},
+      { q: '你对城市污染的容忍度？', options: [
+          { text: '不能容忍，空气要好', cities: ['xiamen', 'zhuhai'] },
+          { text: '可以接受轻微污染', cities: ['hangzhou', 'suzhou'] },
+          { text: '为了机会可以忍受', cities: ['beijing', 'shenzhen'] },
+          { text: '没太在意', cities: ['chengdu', 'chongqing'] }
+        ]},
+      { q: '你更看重城市的包容性吗？', options: [
+          { text: '非常看重，不想被排外', cities: ['shenzhen', 'guangzhou'] },
+          { text: '比较看重', cities: ['shanghai', 'hangzhou'] },
+          { text: '一般，能融入就行', cities: ['chengdu', 'xiamen'] },
+          { text: '不太在意', cities: ['beijing', 'chongqing'] }
+        ]},
+      { q: '你喜欢的季节活动是？', options: [
+          { text: '滑雪、冰雕', cities: ['beijing', 'tianjin'] },
+          { text: '赏花、踏青', cities: ['hangzhou', 'suzhou'] },
+          { text: '海边度假', cities: ['xiamen', 'zhuhai'] },
+          { text: '室内活动为主', cities: ['chengdu', 'chongqing'] }
+        ]},
+      { q: '你对城市历史的兴趣？', options: [
+          { text: '非常有兴趣，喜欢古迹', cities: ['xian', 'beijing'] },
+          { text: '比较有兴趣', cities: ['nanjing', 'suzhou'] },
+          { text: '一般，有新就行', cities: ['shenzhen', 'dongguan'] },
+          { text: '不太在意', cities: ['xiamen', 'zhuhai'] }
+        ]},
+      { q: '你更看重城市的哪个特质？', options: [
+          { text: '创新活力', cities: ['shenzhen', 'hangzhou'] },
+          { text: '稳重踏实', cities: ['beijing', 'shanghai'] },
+          { text: '悠闲舒适', cities: ['chengdu', 'kunming'] },
+          { text: '独特个性', cities: ['chongqing', 'dali'] }
+        ]},
+      { q: '你更喜欢哪种城市规模？', options: [
+          { text: '超大城市，资源多', cities: ['beijing', 'shanghai'] },
+          { text: '大城市，机会多', cities: ['guangzhou', 'shenzhen'] },
+          { text: '中等城市，舒适', cities: ['hangzhou', 'xiamen'] },
+          { text: '小城市，安逸', cities: ['dali', 'lijiang'] }
+        ]},
+      { q: '最后，你觉得自己是？', options: [
+          { text: '奋斗型，想拼一把', cities: ['beijing', 'shenzhen'] },
+          { text: '平衡型，工作生活都要', cities: ['hangzhou', 'guangzhou'] },
+          { text: '享受型，生活最重要', cities: ['chengdu', 'xiamen'] },
+          { text: '自由型，不想被束缚', cities: ['dali', 'lijiang'] }
+        ]}
+    ];
+
+    let currentQuestion = 0;
+    let answers = [];
+
+    function init() {
+      answers = new Array(questions.length).fill(null);
+    }
+
+    function startQuiz() {
+      init();
+      document.getElementById('startPage').classList.add('hidden');
+      document.getElementById('quizPage').style.display = 'block';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById('progressText').textContent = `${currentQuestion + 1}/${questions.length}`;
+      const percent = Math.round(((currentQuestion + 1) / questions.length) * 100);
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressFill').style.width = `${percent}%`;
+      document.getElementById('questionText').textContent = q.q;
+
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const div = document.createElement('div');
+        div.className = 'option' + (answers[currentQuestion] === idx ? ' selected' : '');
+        div.textContent = opt.text;
+        div.onclick = () => selectOption(idx);
+        optionsContainer.appendChild(div);
+      });
+
+      document.getElementById('prevBtn').disabled = currentQuestion === 0;
+      document.getElementById('nextBtn').textContent = currentQuestion === questions.length - 1 ? '查看结果' : '下一题';
+    }
+
+    function selectOption(idx) {
+      answers[currentQuestion] = idx;
+      showQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (answers[currentQuestion] === null) {
+        alert('请先选择一个选项');
+        return;
+      }
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function calculateResult() {
+      const cityScores = {};
+      cities.forEach(c => cityScores[c.id] = 0);
+
+      answers.forEach((ansIdx, qIdx) => {
+        if (ansIdx !== null) {
+          const selectedCities = questions[qIdx].options[ansIdx].cities;
+          selectedCities.forEach(cityId => {
+            cityScores[cityId]++;
+          });
+        }
+      });
+
+      const sorted = Object.entries(cityScores)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
+
+      const maxScore = sorted[0][1];
+      const results = sorted.map(([cityId, score]) => {
+        const city = cities.find(c => c.id === cityId);
+        const percent = maxScore > 0 ? Math.round(95 * score / maxScore) : 0;
+        return { city, percent, score };
+      });
+
+      return results;
+    }
+
+    function showResult() {
+      const results = calculateResult();
+      const top = results[0];
+
+      document.getElementById('quizPage').style.display = 'none';
+      document.getElementById('resultPage').style.display = 'block';
+
+      document.getElementById('topCity').textContent = top.city.name;
+      document.getElementById('topPercent').textContent = `匹配度 ${top.percent}%`;
+
+      const tagsSection = document.getElementById('tagsSection');
+      const personalityTags = {
+        '奋斗': ['有野心', '敢拼搏', '追求成长'],
+        '生活': ['懂享受', '会生活', '心态平和'],
+        '文艺': ['有情怀', '爱艺术', '内心丰富'],
+        '开放': ['包容心强', '爱探索', '视野开阔'],
+        '安逸': ['爱热闹', '重享受', '性格直爽'],
+        '务实': ['踏实', '低调', '注重实际']
+      };
+      const pTags = personalityTags[top.city.type] || [];
+      const cTags = top.city.tags;
+
+      tagsSection.innerHTML = `
+        <div class="tags-row">
+          ${pTags.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+        <div class="tags-row">
+          ${cTags.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+      `;
+
+      document.getElementById('reasonText').textContent = top.city.desc;
+
+      const otherList = document.getElementById('otherList');
+      otherList.innerHTML = results.slice(1).map(r => `
+        <div class="other-item">
+          <span class="other-city">${r.city.name}</span>
+          <span class="other-percent">${r.percent}%</span>
+        </div>
+      `).join('');
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      answers = new Array(questions.length).fill(null);
+      document.getElementById('resultPage').style.display = 'none';
+      document.getElementById('startPage').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
